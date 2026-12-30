@@ -204,6 +204,13 @@ def main() -> int:
     if args.predictions.is_dir():
         raise SystemExit(f"expected a file, got a directory: {args.predictions}")
     result = score(args.predictions, args.task, args.bootstrap)
+    if not result["tasks"]:
+        scope = f" for task {args.task}" if args.task else ""
+        raise SystemExit(
+            f"No predictions matched the benchmark{scope}. "
+            "Check that your predictions use pair_id values from data/v2/ "
+            "(for example, fact_v2_0001)."
+        )
 
     print(f"\n  {'task':12} {'n':>6} {'repeats':>11} {'cov':>6} {'JSS':>7} {'ceiling':>8} "
           f"{'dJSS':>8}  {'95% CI':>18}  {'malformed':>9}")
