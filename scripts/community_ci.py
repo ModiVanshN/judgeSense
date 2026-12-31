@@ -158,9 +158,11 @@ def evaluate(pr: dict) -> dict:
     base = {"number": number, "sha": sha, "author": author, "id": None}
     if not is_results_pr(files):
         hits = [] if author == OWNER else protected_hits(files)
+        from scripts.community_merges import typed_place
         body = pr.get("body") or ""
         return {**base, "kind": "protected" if hits else "code", "errors": hits, "unticked": "- [ ]" in body,
-                "no_boxes": author != OWNER and "- [ ]" not in body and "right to submit" not in body}
+                "no_boxes": author != OWNER and "- [ ]" not in body and "right to submit" not in body,
+                "no_place": author != OWNER and not typed_place(body)}
     sub_id, errors = check_shape(files)
     base["id"] = sub_id
     errors = errors or tree_errors(sha, files)
@@ -238,7 +240,9 @@ def message(res: dict) -> str:
                 f"so it can't be merged as it is:\n\n{listed}\n\nPlease leave those files out, or open "
                 "an issue describing the change you need.")
     if res["kind"] == "code":
-        return "Thanks for the contribution. The tests will run, and a maintainer will review the code." + ticks
+        return "Thanks for the contribution. The tests will run, and a maintainer will review the code." + ticks + (
+            " If you'd like your university or company beside your name on the front page, add it to the description, "
+            "for example \"University: ...\"." if res.get("no_place") else "")
     if res["errors"]:
         listed = "\n".join(f"- {clean(x)}" for x in res["errors"][:15])
         return (f"Thanks for running this. The checks found something to fix:\n\n{listed}\n\nUpdate the "

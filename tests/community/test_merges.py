@@ -53,6 +53,36 @@ def test_front_page_block():
     assert m.refresh("no marks", text) == "no marks"
 
 
+AGREE = "\n- [x] I agree that my GitHub name and any affiliation I enter are shown publicly.\n"
+
+
+def test_affiliation_typed_in_a_pull_request():
+    assert m.place("University: IIT Bombay\nCompany:\n" + AGREE) == "IIT Bombay"
+    assert m.place("**University:** A\r\n**Company:** B\r\n" + AGREE) == "A, B"
+    assert m.place("University:\nCompany:\n" + AGREE) == ""
+    old = "**University and company (optional, shown in CONTRIBUTORS.md):**"
+    assert m.place(f"{old}\n\nIIT Bombay\n{AGREE}") == "IIT Bombay"
+    for skipped in ("", " not provided.", "\nNo university/company listed.", "\nN/A", "\n<!-- hidden -->"):
+        assert m.place(old + skipped + "\n" + AGREE) == ""
+    assert m.place(f"{old}\nNortheastern University\n{AGREE}") == "Northeastern University"
+    assert m.place("University: X\n" + AGREE.replace("[x]", "[ ]")) == ""
+    assert m.place(None) == ""
+
+
+def test_typed_affiliation_reaches_the_front_page_escaped():
+    first = {**pull(1, "amy", "fix"), "body": "University: A | <b>U</b>\n" + AGREE}
+    later = {**pull(2, "amy", "more", "2026-12-30T10:00:00Z"), "body": "University:\n" + AGREE}
+    text = m.block(m.merged([first, later], []), {})
+    assert "A &#124; &#60;b&#62;U" in text and "<b>U" not in text
+
+
+def test_shipped_template_starts_empty_and_can_be_filled_in():
+    form_text = (m.ROOT / ".github" / "pull_request_template.md").read_text(encoding="utf-8")
+    ticked = form_text.replace("- [ ]", "- [x]")
+    assert m.place(ticked) == ""
+    assert m.place(ticked.replace("University:", "University: IIT Bombay")) == "IIT Bombay"
+
+
 def test_shipped_pages_have_the_marks():
     for name in m.PAGES:
         text = (m.ROOT / name).read_text(encoding="utf-8")

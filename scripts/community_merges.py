@@ -5,6 +5,9 @@ between the community:start and community:end marks.
 
     python scripts/community_merges.py      (needs the gh CLI)
 
+A university or company typed into a pull request is shown once its author has ticked the box
+that allows it. Authors can add or change it later, also after the merge.
+
 Pull requests count when merged. Runs sent through the chat form count when their
 issue was closed as completed. Titles and names are untrusted, so they are escaped.
 """
@@ -18,12 +21,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from judgesense_community import onepaste  # noqa: E402
+from judgesense_community.apps import free_text  # noqa: E402
 from judgesense_community.board import MIN_SHARES, escape  # noqa: E402
 from scripts.community_ci import OWNER, REPO, listing  # noqa: E402
 from scripts.community_intake import is_run  # noqa: E402
 
 START, END = "<!-- community:start -->", "<!-- community:end -->"
 PAGES = ("README.md", "CONTRIBUTING.md")
+AGREED = re.compile(r"- \[[xX]\] I agree that my GitHub name and any affiliation")
+PLACE_LINE = re.compile(r"^[ \t*_]*(?:university|company)[ \t*_]*:[ \t*_]*(.*?)[ \t*_]*$", re.I | re.M)
+OLD_BLOCK = re.compile(r"\*\*University and company[^\n]*?\*\*(.*?)(?=\n\s*- \[|\n\s*\*\*|\Z)", re.I | re.S)
+NO_PLACE = re.compile(r"(?:no|not|none|nil|n/?a|-+)(?:\W|$)", re.I)
+
+
+def typed_place(body: str) -> str:
+    """The university and company someone typed into a pull request description, or ""."""
+    body = re.sub(r"<!--.*?-->", "", (body or "").replace("\r\n", "\n"), flags=re.S)
+    old = OLD_BLOCK.search(body)
+    found = PLACE_LINE.findall(body) or (old[1].split("\n") if old else [])
+    names = [free_text(x) for x in found]
+    return ", ".join(dict.fromkeys(x for x in names if x and not NO_PLACE.match(x)))
+
+
+def place(body: str) -> str:
+    """The same, but only when the author ticked the box that lets us show it."""
+    return typed_place(body) if AGREED.search(body or "") else ""
 
 
 def run_pulls(commits: list[dict]) -> set[int]:
@@ -40,7 +62,8 @@ def merged(pulls: list[dict], forms: list[dict], runs: set[int] = frozenset()) -
         if p.get("merged_at") and user.get("type") == "User" and user["login"].lower() != OWNER.lower():
             kind = "run" if p["number"] in runs or p["title"].startswith("Community run:") else "code or docs"
             out.append({"when": p["merged_at"], "who": user["login"], "kind": kind, "what": p["title"],
-                        "number": p["number"], "url": f"https://github.com/{REPO}/pull/{p['number']}"})
+                        "number": p["number"], "url": f"https://github.com/{REPO}/pull/{p['number']}",
+                        "place": place(p.get("body"))})
     for i in forms:
         user = i.get("user") or {}
         if (is_run(i) and i.get("state_reason") == "completed" and i.get("closed_at")
@@ -72,6 +95,7 @@ def block(rows: list[dict], board: dict) -> str:
     places = {}
     for s in board.get("answer_sets", []) + board.get("runs", []):
         places[s["github"].lower()] = ", ".join(x for x in (s["university"], s["company"]) if x)
+    places.update({r["who"].lower(): r["place"] for r in rows if r.get("place")})
     joined = f"{len(people)} {'person has' if len(people) == 1 else 'people have'} joined so far."
     share, wording = onepaste.needed(board.get("answer_sets", []))[0]
     out = [f"If your AI says it can't open links, open [this text](community/ask/s{share}w{wording}.txt), press the copy "

@@ -140,6 +140,9 @@ def test_code_note_asks_for_unticked_boxes_only(monkeypatch):
         assert "Yes to both" in ci.message(ci.evaluate({**pr, "body": body}))
     note = ci.message(ci.evaluate({**pr, "body": "- [x] I have the right to submit this."}))
     assert "two boxes" not in note and "Yes to both" not in note
+    assert "university or company" in note
+    named = ci.message(ci.evaluate({**pr, "body": "University: Somewhere\n- [x] I have the right to submit this."}))
+    assert "university or company" not in named
 
 
 def test_checker_change_is_held_but_not_turned_away(monkeypatch):
