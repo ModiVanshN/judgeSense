@@ -182,6 +182,33 @@ python scripts/check_my_judge.py scores.csv --pass-line 7 --json report.json
 
 See [examples/README.md](examples/README.md) for the hand-worked numbers behind `examples/check_my_judge_sample.csv`. When you include repeat columns (`decision_a_repeat`, `decision_b_repeat`), run them with the **same model version and settings** as the first answers so the repeat baseline measures genuine decoding randomness rather than configuration drift.
 
+### Import existing DeepEval results
+
+Save two single-turn DeepEval evaluation runs as JSON (set
+`DEEPEVAL_RESULTS_FOLDER` and use JSON storage). Evaluate the same input and
+actual output in each run with your two judge prompt versions. No judge API
+is called by the converter:
+
+```bash
+python scripts/deepeval_to_judge_csv.py arm_a.json arm_b.json --metric "Answer Relevancy" --output judge.csv
+python scripts/check_my_judge.py judge.csv
+```
+
+Choose the **exact metric name** in `metricsData`. Add `--repeat-a a_repeat.json`
+and/or `--repeat-b b_repeat.json` for repeat verdicts. Run repeats with the
+same model version and settings as the corresponding primary run.
+
+The converter matches the exact `input` and `actualOutput` pair, not generated
+test names or row order, and outputs a stable SHA-256 item ID. It uses the
+selected metric's boolean `success` as pass/fail (not its numeric score or
+the overall test-case status). Duplicate input/output identities are ambiguous
+and rejected. Missing cases, missing metrics, non-boolean verdicts and metric
+errors are reported to stderr; incomplete primary pairs are excluded, and
+missing or errored repeats are left blank. No matches is an error. Only
+single-turn text cases are supported. Keep context, settings, and all other
+case data constant across runs; the tool cannot verify they are equivalent.
+Hashes are identifiers, not privacy guarantees.
+
 ## Dataset
 
 - **HuggingFace**: [Rohithreddybc/judgesense-benchmark](https://huggingface.co/datasets/Rohithreddybc/judgesense-benchmark) (v2.1)
