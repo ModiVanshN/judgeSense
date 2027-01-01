@@ -97,7 +97,7 @@ saved; only the submission step is stuck.
 **Fix**
 
 Install the GitHub CLI from https://cli.github.com, log in once, and submit
-again with the second command printed in the message:
+again:
 
 ```bash
 gh auth login

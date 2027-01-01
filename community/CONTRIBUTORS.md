@@ -31,5 +31,6 @@
 | [todos125m](https://github.com/todos125m) |  |  | 0 | 0 | [Dataset hashes in the scorer's JSON report](https://github.com/rohithreddybc/judgeSense/pull/102) |
 | [tommie-04](https://github.com/tommie-04) |  |  | 0 | 0 | [Scorer refuses a bootstrap count below 1](https://github.com/rohithreddybc/judgeSense/pull/73) |
 | [Tushar7777op](https://github.com/Tushar7777op) |  |  | 0 | 0 | [Scorer refuses a folder given to --json](https://github.com/rohithreddybc/judgeSense/pull/80) |
+| [xuks124](https://github.com/xuks124) |  |  | 0 | 0 | [Contributor guide in Simplified Chinese](https://github.com/rohithreddybc/judgeSense/pull/141), [Troubleshooting page for community runs](https://github.com/rohithreddybc/judgeSense/pull/140) |
 | [youssef061204](https://github.com/youssef061204) |  |  | 0 | 0 | [Scorer says which line is not a JSON object](https://github.com/rohithreddybc/judgeSense/pull/125) |
 | [Zenerplayz](https://github.com/Zenerplayz) |  |  | 0 | 0 | [Scorer separates changed answers from unreadable ones](https://github.com/rohithreddybc/judgeSense/pull/61) |
