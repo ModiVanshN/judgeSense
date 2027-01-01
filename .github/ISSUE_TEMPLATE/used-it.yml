@@ -7,6 +7,11 @@ body:
       label: What did you use it for?
     validations:
       required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version, if you know it?
+      description: For example 2.0.0, or the date you downloaded it.
   - type: textarea
     id: result
     attributes:
