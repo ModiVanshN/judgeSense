@@ -180,16 +180,30 @@ Not changed: the v2 data files are frozen and keep all 250 pairs, and the publis
 
 ---
 
-## What is being done
+## What has been done
 
-A rebuilt v2 dataset is in progress on the `v2-rebuild` branch: 250 unique items
-per task loaded from the real upstream benchmarks with per-item provenance
-records, an A/B–B/A swap design so position-following cannot score as
-consistency, cluster-aware and chance-corrected statistics, a strict parser, and
-a CI data-audit gate that fails the build on every defect class listed above.
-The v1 data fails that gate on 23 of 36 checks. (The two configs run different check sets: v1 emits 36, v2 emits 32 -- eight checks over each of four splits -- and reports 0 of 32 failed.)
+The v1 dataset has been replaced. The v2 dataset in `data/v2/` holds 880 unique
+items (250 each for factuality, coherence and relevance, 130 for preference),
+loaded from the upstream benchmarks with a provenance record for every item. The
+two pairwise tasks use an A/B and B/A swap design, so a judge that always picks one position
+scores about 50% accuracy instead of 100%. Section 10 explains why the swap
+does not protect JSS in the same way. The statistics are cluster-aware and
+chance-corrected, and the parser is strict.
 
-The paper reports a completed three-judge sweep (claude-haiku, claude-sonnet, claude-opus-4-7) over the v2 dataset, held in data/results_v2/raw and regenerated into every reported figure by scripts/regenerate_results.py. Factuality, coherence and relevance are complete for all three judges; the preference split is complete for claude-haiku only, the other two having stopped mid-run when the API balance was exhausted. An earlier partial sweep made under a decoding configuration since corrected was discarded and does not enter the results. No human validation has been performed on v2
+A data-audit gate runs on every push and fails the build on the defect classes
+listed above. The v1 data failed 23 of its 36 checks. The v2 data passes all 32
+of its checks. The two counts differ because the v1 and v2 configurations run
+different check sets.
+
+Version 3 of the paper (arXiv:2604.23478v3, 18 September 2026) reports 25 judges
+on the v2 dataset. The raw outputs are in `data/results_v2/raw/`, and
+`scripts/regenerate_results.py` rebuilds the reported figures from them.
+Sections 9 to 12 correct points found after that version. No human validation
+of v2 has been performed.
+
+This section was rewritten in December 2026. The earlier text described the v2
+rebuild as in progress and a three-judge sweep that the 25-judge results have
+since replaced.
 
 ## Reproducing these findings
 
@@ -197,4 +211,8 @@ The paper reports a completed three-judge sweep (claude-haiku, claude-sonnet, cl
 python scripts/data_audit.py --config data/audit_config.json
 ```
 
-Last verified: August 2026.
+That configuration now points at v2 and passes. To see the v1 failures, set its
+`dataset_dir` to `data/prompt_pairs` and add `validation_dir` with the value
+`data/validation/archive_v1_manual`.
+
+Last verified: December 2026.

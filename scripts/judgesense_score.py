@@ -43,7 +43,8 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "src"))
+INSTALLED = Path(__file__).resolve().parent / "judgesense"  # where pip puts src/
+sys.path.insert(0, str(INSTALLED if INSTALLED.is_dir() else REPO / "src"))
 
 try:
     from metrics_v2 import cluster_bootstrap_ci, jss  # noqa: E402
@@ -60,7 +61,7 @@ except ModuleNotFoundError as exc:
 from structural_variants import LABEL_SETS, UNCLEAR  # noqa: E402
 
 TASKS = ("factuality", "coherence", "relevance", "preference")
-DATA = REPO / "data" / "v2"
+DATA = INSTALLED.parent / "judgesense_data" if INSTALLED.is_dir() else REPO / "data" / "v2"
 
 
 def _load_benchmark(dataset_hashes: Optional[Dict[str, str]] = None) -> Dict[str, dict]:

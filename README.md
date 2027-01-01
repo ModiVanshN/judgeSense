@@ -1,5 +1,14 @@
 # JudgeSense: A Benchmark for Prompt Sensitivity in LLM-as-a-Judge Systems
 
+JudgeSense checks whether an AI judge changes its answer when you reword the prompt. Give it the answers your judge has already produced, and it reports how often rewording changed them, next to how often the judge changes its answer to the very same prompt.
+
+```bash
+pip install git+https://github.com/rohithreddybc/judgeSense.git
+judgesense-check your_answers.csv
+```
+
+It needs no API key. The CSV columns are described [below](#check-your-own-judge-prompt). The repository also holds a benchmark of 880 items and the raw answers of 25 judges on it.
+
 ## Join in: copy this and paste it into any AI
 
 ```text
@@ -127,7 +136,7 @@ source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Or install the package from GitHub (metrics only, minimal dependencies; it is not on PyPI):
+Or install the package from GitHub (it is not on PyPI). This adds two commands, `judgesense-check` for your own judge's answers and `judgesense-score` for predictions on the benchmark, and includes the benchmark items:
 
 ```bash
 pip install git+https://github.com/rohithreddybc/judgeSense.git

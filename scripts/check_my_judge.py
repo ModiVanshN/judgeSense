@@ -27,7 +27,8 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "src"))
+INSTALLED = Path(__file__).resolve().parent / "judgesense"  # where pip puts src/
+sys.path.insert(0, str(INSTALLED if INSTALLED.is_dir() else REPO / "src"))
 
 try:
     from metrics_v2 import (  # noqa: E402

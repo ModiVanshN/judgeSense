@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "judgesense"
-version = "0.1.0"
+version = "2.0.0"
 description = "A benchmark and metric for quantifying prompt sensitivity in LLM-as-a-Judge systems"
 readme = "README.md"
 license = {text = "MIT"}
@@ -45,14 +45,17 @@ Repository = "https://github.com/rohithreddybc/judgeSense"
 Paper = "https://doi.org/10.5281/zenodo.19798166"
 
 [project.scripts]
-judgesense = "judgesense.evaluate:main"
+judgesense-score = "judgesense_score:main"
+judgesense-check = "check_my_judge:main"
 
 [project.entry-points.inspect_ai]
 judgesense_inspect = "judgesense_inspect"
 
 [tool.setuptools]
-package-dir = {"judgesense" = "src", "judgesense_inspect" = "judgesense_inspect"}
-packages = ["judgesense", "judgesense_inspect"]
+package-dir = {"" = "scripts", "judgesense" = "src", "judgesense_inspect" = "judgesense_inspect", "judgesense_data" = "data/v2"}
+packages = ["judgesense", "judgesense_inspect", "judgesense_data"]
+py-modules = ["judgesense_score", "check_my_judge"]
 
 [tool.setuptools.package-data]
 judgesense = ["py.typed"]
+judgesense_data = ["*.jsonl"]
