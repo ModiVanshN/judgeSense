@@ -183,5 +183,45 @@
     "github": "AnirudhC745",
     "what": "Scorer stops on a CSV row with too many columns",
     "link": "https://github.com/rohithreddybc/judgeSense/pull/116"
+  },
+  {
+    "github": "AnirudhC745",
+    "what": "check_my_judge.py: check your own judge prompt from a CSV",
+    "link": "https://github.com/rohithreddybc/judgeSense/pull/120"
+  },
+  {
+    "github": "surya57596",
+    "what": "Scorer counts blank and null answers as missing",
+    "link": "https://github.com/rohithreddybc/judgeSense/pull/123"
+  },
+  {
+    "github": "youssef061204",
+    "what": "Scorer says which line is not a JSON object",
+    "link": "https://github.com/rohithreddybc/judgeSense/pull/125"
+  },
+  {
+    "github": "abhisheksingh063",
+    "what": "Scorer says when a file is not UTF-8",
+    "link": "https://github.com/rohithreddybc/judgeSense/pull/75"
+  },
+  {
+    "github": "rashidshaik87212-art",
+    "what": "suggest --max-gb rejects zero, negative and nan",
+    "link": "https://github.com/rohithreddybc/judgeSense/pull/131"
+  },
+  {
+    "github": "Alberto7131",
+    "what": "Judge check says when the CSV is not UTF-8",
+    "link": "https://github.com/rohithreddybc/judgeSense/pull/132"
+  },
+  {
+    "github": "dzdzer327",
+    "what": "Community tool prints scores as an aligned table",
+    "link": "https://github.com/rohithreddybc/judgeSense/pull/136"
+  },
+  {
+    "github": "santhil-cyber",
+    "what": "Judge check rejects a CSV with a repeated column",
+    "link": "https://github.com/rohithreddybc/judgeSense/pull/137"
   }
 ]
